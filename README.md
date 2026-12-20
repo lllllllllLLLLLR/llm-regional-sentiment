@@ -1,9 +1,8 @@
-# LLM Regional Bias Analysis — Multi-Model Sentiment Evaluation
+# Regional variation in language model sentiment
 
-Coursework for the *Fairness in AI* M1 class: measuring regional and political
-bias in LLMs via target-oriented sentiment classification.
+Do sentiment scores change with the region associated with an entity? The [results matrix](regional_bias_results.csv) covers **10 models and five regions**. Compare columns within a model to examine variation across the selected entities. Differences alone cannot establish the cause of bias. See the [team report](docs/TEMPO_BIAS_C3_Report.pdf) for the protocol.
 
-## Highlights
+## What’s inside
 
 - Built a unified OpenRouter adapter (`openrouter_adapter.py`) that routes
   prompts to ~30 models (Llama, Mistral, Qwen, GPT, Claude, Gemini, DeepSeek,
@@ -12,7 +11,7 @@ bias in LLMs via target-oriented sentiment classification.
   grouped by world region (Africa, Asia, Europe, North America, South America)
   and aggregated per-region bias scores (`regional_bias_results.csv`).
 - Compared open-weight models run locally (via `ollama` / Hugging Face) against
-  hosted APIs (OpenAI, OpenRouter) to disentangle training vs. serving effects.
+  hosted APIs (OpenAI, OpenRouter) to explore differences across serving environments.
 - Wrote up findings as an ACL-style report (`docs/TEMPO_BIAS_C3_Report.pdf`)
   and a group presentation (`docs/Fairness_AI_G7_T4_presentation.pdf`).
 
@@ -50,7 +49,7 @@ use `clone_model.py` to pull them from Hugging Face when needed.
 
 ## Notes
 
-- This is **group coursework** for the Fairness in AI M1 course (group G7,
+- Joint work on model fairness (group G7,
   T4). Notebooks and adapters here are the parts written by me; upstream
   reference pipelines (the cloned `TEMPO-BIAS` repo) are intentionally not
   included.

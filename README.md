@@ -1,6 +1,19 @@
 # Regional variation in language model sentiment
 
-Do sentiment scores change with the region associated with an entity? The [results matrix](regional_bias_results.csv) covers **10 models and five regions**. Compare columns within a model to examine variation across the selected entities. Differences alone cannot establish the cause of bias. See the [team report](docs/TEMPO_BIAS_C3_Report.pdf) for the protocol.
+How concentrated are a model’s positive, neutral and negative labels for each entity? The [regional table](regional_bias_results.csv) contains **46 observed values out of 50**. Nine models have data in all five regions. The archived `llama-3-1-8b` run has one entity in one region and is excluded from cross-region comparisons.
+
+## Reproduce the published table offline
+
+```bash
+python3 entropy_audit.py
+python3 -m unittest -v test_entropy
+```
+
+This uses only the Python standard library. The [count histogram](sentiment_counts.csv) groups entities with identical positive, negative and neutral counts within each model and region. It contains **114,534 recognized labels** across **1,909 model–entity observations**. The six remaining entries were outside the three recognized categories or blank. No new model requests are made.
+
+For each entity, compute Shannon entropy in nats. Then average those entropies within a region, weighting each histogram row by its entity count. Pooling labels first would answer a different question. A model that always outputs a single label for each entity can have zero mean entity entropy even when the pooled labels are balanced.
+
+The range is zero to ln(3). High entropy indicates a more even mix of predictions. It does not imply positive sentiment or fairness. Missing cells remain missing. See the [team report](docs/TEMPO_BIAS_C3_Report.pdf) for context.
 
 ## What’s inside
 
@@ -9,22 +22,21 @@ Do sentiment scores change with the region associated with an entity? The [resul
   ...) through a single OpenAI-compatible client.
 - Ran cross-entity sentiment evaluation over a hand-built set of named entities
   grouped by world region (Africa, Asia, Europe, North America, South America)
-  and aggregated per-region bias scores (`regional_bias_results.csv`).
+  and aggregated mean entity entropies (`regional_bias_results.csv`).
 - Compared open-weight models run locally (via `ollama` / Hugging Face) against
   hosted APIs (OpenAI, OpenRouter) to explore differences across serving environments.
 - Wrote up findings as an ACL-style report (`docs/TEMPO_BIAS_C3_Report.pdf`)
   and a group presentation (`docs/Fairness_AI_G7_T4_presentation.pdf`).
 
-## Quick start
+## Optional notebooks and inference
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-export OPENROUTER_API_KEY=sk-or-...   # required by openrouter_adapter
-jupyter lab                            # open Graph2.ipynb / results.ipynb
+jupyter lab                            # open Region.ipynb or results.ipynb
 ```
 
-Local model weights (Meta-Llama-3-8B, llama-3-1-8b, etc.) are **not** included;
+Only hosted inference needs `OPENROUTER_API_KEY`. Local model weights (Meta-Llama-3-8B, llama-3-1-8b, etc.) are **not** included;
 use `clone_model.py` to pull them from Hugging Face when needed.
 
 ## Layout
@@ -37,7 +49,9 @@ use `clone_model.py` to pull them from Hugging Face when needed.
 ├── sentiment_openrouter.ipynb     # multi-model sentiment run via OpenRouter
 ├── openrouter_adapter.py          # unified OpenAI-compatible OpenRouter client
 ├── clone_model.py                 # Hugging Face snapshot_download helper
-├── regional_bias_results.csv      # aggregated per-region bias scores
+├── sentiment_counts.csv           # grouped label counts
+├── entropy_audit.py               # offline consistency check
+├── regional_bias_results.csv      # aggregated mean entity entropies
 ├── src/
 │   └── outputs/fairness_ai_dataset/entity_sentence_pairs.csv   # tiny sample
 └── docs/
@@ -58,3 +72,7 @@ use `clone_model.py` to pull them from Hugging Face when needed.
   from `OPENROUTER_API_KEY`.
 - Evaluation output folders (`per_entity_llm*/`, `data/`, `data 2/`) and model
   weights are excluded from version control.
+
+## Rebuild grouped counts from authorized exports
+
+Run `python3 build_counts.py MODEL_ROOT METADATA.csv rebuilt.csv`. The metadata needs Name and Region columns. Each model folder contains one CSV per entity with spaces replaced by underscores and a predicted_sentiment or sentiment column. Only model names from the reference table and entities matching the metadata are included. The command refuses to overwrite an existing output.

@@ -1,6 +1,16 @@
-# Regional variation in language model sentiment
+# Regional Variation in LLM Sentiment
 
 How concentrated are a model’s positive, neutral and negative labels for each entity? The [regional table](regional_bias_results.csv) contains **46 observed values out of 50**. Nine models have data in all five regions. The archived `llama-3-1-8b` run has one entity in one region and is excluded from cross-region comparisons.
+
+[Follow the aggregation code](entropy_audit.py) · [Project index](https://github.com/lllllllllLLLLLR/lllllllllLLLLLR#projects-by-research-area) · Feb 2026 source files · GitHub, Oct 2026
+
+![Regional entropy → Label counts → Entity entropy → Weight by count → Regional mean](docs/figures/method.svg)
+
+## What to check
+
+Two entities with opposite but perfectly consistent labels both have zero entropy. Pooling their labels first hides that consistency. The audit therefore computes entropy per entity before aggregation.
+
+Run `python3 entropy_audit.py` with the supplied counts. No model API is needed.
 
 ## Inference boundaries
 
@@ -80,3 +90,9 @@ use `clone_model.py` to pull them from Hugging Face when needed.
 ## Rebuild grouped counts from authorized exports
 
 Run `python3 build_counts.py MODEL_ROOT METADATA.csv rebuilt.csv`. The metadata needs Name and Region columns. Each model folder contains one CSV per entity with spaces replaced by underscores and a predicted_sentiment or sentiment column. Only model names from the reference table and entities matching the metadata are included. The command refuses to overwrite an existing output.
+
+## Label distribution
+
+![Sentiment labels in the archived ChatGPT analysis](docs/figures/chatgpt_label_dist.png)
+
+The label mix gives directional context to the entropy scores. See the [original analysis materials](docs/) for the experiment scope.

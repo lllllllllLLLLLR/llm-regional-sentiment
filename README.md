@@ -2,6 +2,10 @@
 
 How concentrated are a model’s positive, neutral and negative labels for each entity? The [regional table](regional_bias_results.csv) contains **46 observed values out of 50**. Nine models have data in all five regions. The archived `llama-3-1-8b` run has one entity in one region and is excluded from cross-region comparisons.
 
+## Inference boundaries
+
+The [inference notebook](sentiment_openrouter.ipynb) defaults to an offline table audit. To opt in, set `RUN_OPENROUTER=1`, `OPENROUTER_MODELS` (current comma-separated provider IDs), `OPENROUTER_API_KEY` and `ENTITY_INPUT` (authorized CSVs with a prompt column). The default limit is one entity per model. API usage can incur charges. A failed request stops the run. Only completed entity files are renamed from temporary files. Reuse an output directory only for unchanged inputs and settings.
+
 ## Reproduce the published table offline
 
 ```bash
